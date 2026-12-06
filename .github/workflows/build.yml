@@ -35,7 +35,7 @@ jobs:
       - name: Generate Android Gradle files
         run: flutter create . --platforms=android --org com.provideo.player --project-name pro_video_player
 
-      - name: Configure Android permissions, Gradle, NDK, and fix music_tab type
+      - name: Configure Android permissions, Gradle, NDK, minSdk 24, and fix music_tab
         run: |
           python3 - << 'EOF'
           import re
@@ -73,6 +73,7 @@ jobs:
           g = Path("android/app/build.gradle")
           gc = g.read_text(encoding="utf-8")
           gc = re.sub(r"compileSdk\s*=?\s*flutter\.compileSdkVersion", "compileSdk = 36", gc)
+          gc = re.sub(r"minSdk\s*=?\s*flutter\.minSdkVersion", "minSdk = 24", gc)
           gc = re.sub(r"ndkVersion\s*=?\s*flutter\.ndkVersion", 'ndkVersion = "26.1.10909125"', gc)
           g.write_text(gc, encoding="utf-8")
 

@@ -35,11 +35,20 @@ jobs:
       - name: Generate Android Gradle files
         run: flutter create . --platforms=android --org com.provideo.player --project-name pro_video_player
 
-      - name: Configure Android permissions, AGP 8.6.0, Gradle 8.7, Kotlin 1.9.24, and SDK 36
+      - name: Configure Android permissions, Gradle, NDK, and fix music_tab type
         run: |
           python3 - << 'EOF'
           import re
           from pathlib import Path
+
+          m = Path("lib/screens/music_tab.dart")
+          mc = m.read_text(encoding="utf-8")
+          mc = re.sub(
+              r"final matchingFolders = _selectedFolderPath == null[\s\S]*?\.where\(\(f\) => f\.path == _selectedFolderPath\);",
+              "final matchingFolders = library.audioFolders.where((f) => f.path == _selectedFolderPath).toList();",
+              mc,
+          )
+          m.write_text(mc, encoding="utf-8")
 
           p = Path("android/app/src/main/AndroidManifest.xml")
           c = p.read_text(encoding="utf-8")
@@ -64,6 +73,7 @@ jobs:
           g = Path("android/app/build.gradle")
           gc = g.read_text(encoding="utf-8")
           gc = re.sub(r"compileSdk\s*=?\s*flutter\.compileSdkVersion", "compileSdk = 36", gc)
+          gc = re.sub(r"ndkVersion\s*=?\s*flutter\.ndkVersion", 'ndkVersion = "26.1.10909125"', gc)
           g.write_text(gc, encoding="utf-8")
 
           s = Path("android/settings.gradle")
